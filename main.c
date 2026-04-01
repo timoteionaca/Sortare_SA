@@ -44,6 +44,7 @@ int main() {
         printf("Optiune invalida\n");
         return 0;
     }
+    
 
     FILE *fConfig = fopen(numeFisierConfig, "r");
     if (fConfig == NULL) {
