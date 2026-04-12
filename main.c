@@ -34,8 +34,22 @@ int main() {
 
     srand(time(NULL)); // Initializam seed-ul pentru random
     char numeFisierConfig[] = "liste.txt"; // Fisierul care contine numele fisierelor de test
-    char linie[256];
     int alegereSortare;
+    /*
+    const char* tipuri[] = {"random", "sorted", "reverse", "flat", "nearlySorted"};
+    const char* numere[] = {"integerPositive", "integerNegative", "integerMixed", "doublePositive", "doubleNegative", "doubleMixed"};
+    int dimensiuni[] = {10, 50, 100, 500, 1000, 5000, 10000, 50000, 100000, 500000, 1000000,5000000};
+
+    FILE *f = fopen("liste.txt", "w");
+    for(int d=0; d<12; d++) {
+        for(int t=0; t<5; t++) {
+            for(int n=0; n<6; n++) {
+                fprintf(f, "%d_%s_%s.txt\n", dimensiuni[d], tipuri[t], numere[n]);
+            }
+        }
+    }
+    fclose(f);
+    */
 
     printf("Alege metoda de sortare (1-BubbleSort, 2-InsertionSort, 3-SelectionSort, 4-QuickSort, 5-MergeSort, 6-HeapSort): ");
     scanf("%d", &alegereSortare);
@@ -44,7 +58,7 @@ int main() {
         printf("Optiune invalida\n");
         return 0;
     }
-    
+
 
     FILE *fConfig = fopen(numeFisierConfig, "r");
     if (fConfig == NULL) {
@@ -52,44 +66,31 @@ int main() {
         return 1;
     }
 
-    // Citim linie cu linie numele fisierelor de test
+    // Citim linie cu linie numele fisierelor de test din fisierul liste.txt
+    char linie[256];
     while (fgets(linie, sizeof(linie), fConfig)) {
         linie[strcspn(linie, "\r\n")] = 0; // Elimină Enter-ul de la final
+        int dimensiune_lista = atoi(linie); // Ia cifrele de la inceput si se opreste la primul '_'
+
         char numeAlgoritm[30]="";
 
-        char cale[50]="liste/";
-        strcat(cale,linie);
-        //genereazaFisierDinCale(cale);
 
-        int n_din_nume = 0;
-        char tip_din_nume[50];
-        extrageInformatiiFisier(cale, &n_din_nume, tip_din_nume);
+        char caleCompleta[100]="liste/";
+        strcat(caleCompleta,linie);
 
-        // 2. VERIFICĂM condiția de SKIP înainte de orice citire
-        if (n_din_nume > 10000 && (alegereSortare >= 1 && alegereSortare <= 3)) {
-            printf("Sarit peste %s (n=%d e prea mare pentru O(n^2))\n", linie, n_din_nume);
-            continue; // Trece direct la următoarea linie din config
-        }
-
-        int n = 0;
-        int *arr = citireDinFisier(cale, &n);
-        if (arr == NULL) continue;
-
-        if (n < 100) {
-            free(arr);
-
-            int repetari = 1000; // Setează numărul de repetiții pentru liste mici
+        if (dimensiune_lista <= 100) {
+            // Pentru liste cu dimensiune <=100 vom testa algoritmii pe 500 de liste generate si vom face media
+            int repetari = 500;
             double timpTotal = 0;
 
             printf("Rulăm %d repetiții pentru lista mica: %s\n", repetari, linie);
 
             for (int r = 0; r < repetari; r++) {
                 // Suprascrie fișierul de fiecare dată pentru date noi
-                genereazaFisierDinCale(cale);
-
+                genereazaFisierDinCale(caleCompleta);
 
                 int n_local;
-                int *arr_rep = citireDinFisier(cale, &n_local);
+                int *arr_rep = citireDinFisier(caleCompleta, &n_local);
 
                 if (arr_rep != NULL) {
                     double start = get_time_ms();
@@ -140,45 +141,41 @@ int main() {
             afisareTimp("timp.csv", linie, numeAlgoritm, timpMediu);
 
         } else {
+            // Pentru liste cu dimensiune >100 elemente, sortam o singura data lista si notam timpul
+            int n_local;
+            int *arr = citireDinFisier(caleCompleta, &n_local);
 
-            // Verificare prag pentru algoritmi lenti
-            if (n > 10000 && (alegereSortare >= 1 && alegereSortare <= 3)) {
-                printf("Sarit peste %s (n prea mare pentru O(n^2))\n", linie);
-                free(arr);
-                continue;
-            }
-
-            printf("Sortez %s (%d elemente)...\n", linie, n);
+            printf("Sortez %s (%d elemente)...\n", linie, n_local);
             double start = get_time_ms();
             switch (alegereSortare) {
                 case 1: {
                     strcpy(numeAlgoritm, "BubbleSort");
-                    bubbleSort(arr, n);
+                    bubbleSort(arr, n_local);
                     break;
                 }
                 case 2: {
                     strcpy(numeAlgoritm, "InsertionSort");
-                    insertionSort(arr, n);
+                    insertionSort(arr, n_local);
                     break;
                 }
                 case 3: {
                     strcpy(numeAlgoritm, "SelectionSort");
-                    selectionSort(arr, n);
+                    selectionSort(arr, n_local);
                     break;
                 }
                 case 4: {
                     strcpy(numeAlgoritm, "QuickSort");
-                    quickSort(arr, 0, n - 1);
+                    quickSort(arr, 0, n_local - 1);
                     break;
                 }
                 case 5: {
                     strcpy(numeAlgoritm, "MergeSort");
-                    mergeSort(arr, 0, n-1);
+                    mergeSort(arr, 0, n_local-1);
                     break;
                 }
                 case 6: {
                     strcpy(numeAlgoritm, "HeapSort");
-                    heapSort(arr,n);
+                    heapSort(arr,n_local);
                     break;
                 }
                 default: {

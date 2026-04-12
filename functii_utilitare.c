@@ -1,11 +1,14 @@
 #include "functii_utilitare.h"
+#include "generare_fisier.h"
 
 void genereazaFisierDinCale(const char* caleCompleta) {
-    int nrElemente = 0;
-    char tipLista[50];
-    char nrLista[20]; // pentru partea cu "l1"
-
-    // 1. Extragem doar numele fisierului din cale (ignoram folderele)
+    
+    int dimensiune_lista;
+    char tip_lista[50]; // poate fi random, sorted, reverse, nearlySorted, flat
+    char tip_numere[30]; // poate fi integer...
+    
+    
+    // Extragem doar numele fisierului din cale (ignoram folderele)
     const char *numeFisier = strrchr(caleCompleta, '/');
     if (numeFisier == NULL) {
         numeFisier = caleCompleta;
@@ -13,68 +16,104 @@ void genereazaFisierDinCale(const char* caleCompleta) {
         numeFisier++; // sarim peste '/'
     }
 
-    // 2. Parsam numele: l1_100_random.txt
-    if (sscanf(numeFisier, "%[^_]_%d_%[^.]", nrLista, &nrElemente, tipLista) < 3) {
-        printf("Eroare: Numele fisierului %s nu respecta formatul lX_NR_TIP.ext\n", numeFisier);
-        return;
-    }
-
-    // 3. Cream/Deschidem fisierul pentru scriere
+    extrageDetaliiLista(numeFisier,&dimensiune_lista, tip_lista, tip_numere);
+    
+    // Cream/Deschidem fisierul pentru scriere
     FILE *f = fopen(caleCompleta, "w");
     if (f == NULL) {
         printf("Eroare: Nu am putut crea fisierul la calea: %s\n", caleCompleta);
         return;
     }
 
-    // 4. Scriem numarul de elemente pe prima linie
-    fprintf(f, "%d\n", nrElemente);
+    // Scriem numarul de elemente pe prima linie
+    fprintf(f, "%d\n", dimensiune_lista);
 
 
-    for (int i = 0; i < nrElemente; i++) {
-        if (strcmp(tipLista, "random") == 0) {
-            // Folosim un interval mai mare pentru a evita duplicatele excesive pe liste mari
-            fprintf(f, "%d ", rand() % (nrElemente > 10000 ? nrElemente * 2 : 10000));
-        }
-        else if (strcmp(tipLista, "reverse") == 0) {
-            fprintf(f, "%d ", nrElemente - i);
-        }
-        else if (strcmp(tipLista, "flat") == 0) {
-            fprintf(f, "%d ", 42); // Orice numar constant
-        }
-        else if (strcmp(tipLista, "nearlySorted") == 0) {
-            // 95% sanse sa fie corect (i), 5% sanse sa fie random
-            // Pe liste gigant, 10% eroare (cat aveai tu) inseamna TOTUSI milioane de elemente amestecate
-            if (rand() % 100 < 95)
-                fprintf(f, "%d ", i);
-            else
-                fprintf(f, "%d ", rand() % nrElemente);
-        }
-        else if (strcmp(tipLista, "sorted") == 0) {
-            fprintf(f, "%d ", i);
-        }
+    if (strcmp(tip_lista, "random") == 0) {
+        if (strcmp(tip_numere,"integerMixed")==0)
+            genRandomIntegerList(f,dimensiune_lista);
+        else if (strcmp(tip_numere,"integerPositive")==0)
+                genRandomIntegerPositiveList(f,dimensiune_lista);
+        else if (strcmp(tip_numere,"integerNegative")==0)
+                genRandomIntegerNegativeList(f,dimensiune_lista);
+        else if (strcmp(tip_numere,"doubleMixed")==0)
+                genRandomDoubleList(f,dimensiune_lista);
+        else if (strcmp(tip_numere,"doublePositive")==0)
+                genRandomDoublePositiveList(f,dimensiune_lista);
+        else if (strcmp(tip_numere,"doubleNegative")==0)
+                genRandomDoubleNegativeList(f,dimensiune_lista);
+    }
+    else if (strcmp(tip_lista, "reverse") == 0) {
+        if (strcmp(tip_numere,"integerMixed")==0)
+            genReverseIntegerList(f,dimensiune_lista);
+        else if (strcmp(tip_numere,"integerPositive")==0)
+            genReverseIntegerPositiveList(f,dimensiune_lista);
+        else if (strcmp(tip_numere,"integerNegative")==0)
+            genReverseIntegerNegativeList(f,dimensiune_lista);
+        else if (strcmp(tip_numere,"doubleMixed")==0)
+            genReverseDoubleList(f,dimensiune_lista);
+        else if (strcmp(tip_numere,"doublePositive")==0)
+            genReverseDoublePositiveList(f,dimensiune_lista);
+        else if (strcmp(tip_numere,"doubleNegative")==0)
+            genReverseDoubleNegativeList(f,dimensiune_lista);
+    }
+    else if (strcmp(tip_lista, "flat") == 0) {
+        if (strcmp(tip_numere,"integerMixed")==0)
+            genFlatIntegerList(f,dimensiune_lista);
+        else if (strcmp(tip_numere,"integerPositive")==0)
+            genFlatIntegerPositiveList(f,dimensiune_lista);
+        else if (strcmp(tip_numere,"integerNegative")==0)
+            genFlatIntegerNegativeList(f,dimensiune_lista);
+        else if (strcmp(tip_numere,"doubleMixed")==0)
+            genFlatDoubleList(f,dimensiune_lista);
+        else if (strcmp(tip_numere,"doublePositive")==0)
+            genFlatDoublePositiveList(f,dimensiune_lista);
+        else if (strcmp(tip_numere,"doubleNegative")==0)
+            genFlatDoubleNegativeList(f,dimensiune_lista);
+    }
+    else if (strcmp(tip_lista, "nearlySorted") == 0) {
+        if (strcmp(tip_numere,"integerMixed")==0)
+            genNearlySortedIntegerList(f,dimensiune_lista);
+        else if (strcmp(tip_numere,"integerPositive")==0)
+            genNearlySortedIntegerPositiveList(f,dimensiune_lista);
+        else if (strcmp(tip_numere,"integerNegative")==0)
+            genNearlySortedIntegerNegativeList(f,dimensiune_lista);
+        else if (strcmp(tip_numere,"doubleMixed")==0)
+            genNearlySortedDoubleList(f,dimensiune_lista);
+        else if (strcmp(tip_numere,"doublePositive")==0)
+            genNearlySortedDoublePositiveList(f,dimensiune_lista);
+        else if (strcmp(tip_numere,"doubleNegative")==0)
+            genNearlySortedDoubleNegativeList(f,dimensiune_lista);
+    }
+    else if (strcmp(tip_lista, "sorted") == 0) {
+        if (strcmp(tip_numere,"integerMixed")==0)
+            genSortedIntegerList(f,dimensiune_lista);
+        else if (strcmp(tip_numere,"integerPositive")==0)
+            genSortedIntegerPositiveList(f,dimensiune_lista);
+        else if (strcmp(tip_numere,"integerNegative")==0)
+            genSortedIntegerNegativeList(f,dimensiune_lista);
+        else if (strcmp(tip_numere,"doubleMixed")==0)
+            genSortedDoubleList(f,dimensiune_lista);
+        else if (strcmp(tip_numere,"doublePositive")==0)
+            genSortedDoublePositiveList(f,dimensiune_lista);
+        else if (strcmp(tip_numere,"doubleNegative")==0)
+            genSortedDoubleNegativeList(f,dimensiune_lista);
     }
 
     fclose(f);
-    printf("Fisier generat cu succes: %s (%d elemente, tip %s)\n", numeFisier, nrElemente, tipLista);
+    printf("Fisier generat cu succes: %s (%d elemente, tip %s)\n", numeFisier, dimensiune_lista, tip_lista);
 }
 
-void extrageInformatiiFisier(const char* cale, int *nrElemente, char tipLista[]) {
-    // Presupunem formatul: l1_100_random.in
-    // %*[^_] -> ignoră tot până la primul underscore (l1)
-    // _%d    -> citește numărul după underscore (100)
-    // _%[^.] -> citește tot după al doilea underscore până la punct (random)
-    const char *numeFisier = strrchr(cale, '/');
-    // Dacă nu există '/', înseamnă că am primit doar numele fișierului
-    if (numeFisier == NULL) {
-        numeFisier = cale;
+void extrageDetaliiLista(char* linie, int* dimensiune, char* tip_lista, char* tip_numere) {
+    // sscanf va folosi:
+    // %d pentru intreg
+    // %[^_] pentru a citi tot pana la urmatorul underscore
+    // %[^.] pentru a citi pana la punctul extensiei .txt
+
+    if (sscanf(linie, "%d_%[^_]_%[^.]", dimensiune, tip_lista, tip_numere) == 3) {
+        // Succes
     } else {
-        numeFisier++; // Trecem peste caracterul '/'
-    }
-    printf("%s",numeFisier);
-    if (sscanf(numeFisier, "%*[^_]_%d_%[^.]", nrElemente, tipLista) == 2) {
-        //printf("Detectat: %d elemente, Tip: %s\n", *nrElemente, tipLista);
-    } else {
-        printf("Eroare: Formatul numelui de fisier este invalid.\n");
+        printf("Eroare: Formatul liniei '%s' nu este valid.\n", linie);
     }
 }
 
@@ -107,7 +146,6 @@ int* citireDinFisier(char *cale, int *n) {
 }
 
 void afisareTimp(const char* nume_fisier_timpi, char numeLista[], char numeAlgoritm[], double timpExecutie) {
-    printf("%s",numeAlgoritm);
     FILE *test = fopen(nume_fisier_timpi, "r");
     int exista = (test != NULL);
     if (exista) fclose(test);
@@ -120,20 +158,16 @@ void afisareTimp(const char* nume_fisier_timpi, char numeLista[], char numeAlgor
 
     //Dacă e fișier nou, scriem capul de tabel
     if (!exista) {
-        fprintf(fout, "Numar_lista,Dimensiune_lista,Tip_lista,Algoritm,Timp (ms)\n");
+        fprintf(fout, "Dimensiune_lista,Tip_lista,Algoritm,Timp (ms)\n");
     }
 
-    char nrlista[20];
-    int nrElemente;
-    char tipLista[50];
+    int dimensiune_lista;
+    char tip_lista[50];
+    char tip_numere[50];
 
-    if (sscanf(numeLista, "%[^_]_%d_%[^.]",nrlista, &nrElemente, tipLista) == 3) {
-        printf("Detectat: %d elemente, Tip: %s\n", nrElemente, tipLista);
-    } else {
-        printf("Eroare: Formatul numelui de fisier este invalid.\n");
-    }
+    extrageDetaliiLista(numeLista,&dimensiune_lista, tip_lista, tip_numere);
 
-    fprintf(fout, "%s,%d,%s,%s,%.6f\n", nrlista, nrElemente, tipLista, numeAlgoritm, timpExecutie);
+    fprintf(fout, "%d,%s,%s,%s,%.6f\n", dimensiune_lista, tip_lista,tip_numere, numeAlgoritm, timpExecutie);
     fclose(fout);
 }
 

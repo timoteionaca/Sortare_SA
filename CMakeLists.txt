@@ -7,4 +7,6 @@ add_executable(sortare main.c
         algoritmi_sortare.c
         algoritmi_sortare.h
         functii_utilitare.c
-        functii_utilitare.h)
+        functii_utilitare.h
+        generare_fisier.c
+        generare_fisier.h)
